@@ -1,107 +1,120 @@
-const vehicles = [
-    {
-        id: 1,
-        vehicleNumber: "AP39AB1234",
-        manufacturer: "Tata",
-        model: "Ace",
-        status: "ACTIVE"
-    },
-    {
-        id: 2,
-        vehicleNumber: "AP39CD5678",
-        manufacturer: "Mahindra",
-        model: "Bolero",
-        status: "IDLE"
-    },
-    {
-        id: 3,
-        vehicleNumber: "AP39EF9012",
-        manufacturer: "Ashok Leyland",
-        model: "Dost",
-        status: "OFFLINE"
-    }
-];
+const Vehicle = require("../models/Vehicle");
 
-const getAllVehicles = (req, res) => {
-    res.json(vehicles);
+const getAllVehicles = async (req, res) => {
+
+    try {
+
+        const vehicles = await Vehicle.find();
+
+        res.json(vehicles);
+
+    } catch (error) {
+
+        res.status(500).json({
+            message: error.message
+        });
+
+    }
+
 };
 
-const getVehicleById = (req, res) => {
-    const vehicleId = Number(req.params.id);
-    const vehicle = vehicles.find(v => v.id === vehicleId);
+const getVehicleById = async (req, res) => {
+    try {
+        const vehicle = await Vehicle.findById(req.params.id);
 
-    if (!vehicle) {
-        return res.status(404).json({
-            message: "Vehicle not found"
+        if (!vehicle) {
+            return res.status(404).json({
+                message: "Vehicle not found"
+            });
+        }
+
+        res.json(vehicle);
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
         });
     }
-
-    res.json(vehicle);
 };
 
-const createVehicle = (req, res) => {
-    const { vehicleNumber, manufacturer, model, status } = req.body;
 
-    if (!vehicleNumber || !manufacturer || !model || !status) {
-        return res.status(400).json({
-            message: "All fields are required"
+const createVehicle = async (req, res) => {
+
+    try {
+
+        const vehicle = new Vehicle(req.body);
+
+        const savedVehicle = await vehicle.save();
+
+        res.status(201).json(savedVehicle);
+
+    } catch (error) {
+
+        res.status(400).json({
+            message: error.message
         });
+
     }
 
-    const newVehicle = {
-        id: vehicles.length + 1,
-        vehicleNumber,
-        manufacturer,
-        model,
-        status
-    };
-
-    vehicles.push(newVehicle);
-    res.status(201).json(newVehicle);
 };
 
-const updateVehicle = (req, res) => {
-    const vehicleId = Number(req.params.id);
-    const vehicle = vehicles.find(v => v.id === vehicleId);
+const updateVehicle = async (req, res) => {
 
-    if (!vehicle) {
-        return res.status(404).json({
-            message: "Vehicle not found"
+    try {
+
+        const updatedVehicle = await Vehicle.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!updatedVehicle) {
+            return res.status(404).json({
+                message: "Vehicle not found"
+            });
+        }
+
+        res.json(updatedVehicle);
+
+    } catch (error) {
+
+        res.status(400).json({
+            message: error.message
         });
+
     }
 
-    const { vehicleNumber, manufacturer, model, status } = req.body;
-
-    if (!vehicleNumber || !manufacturer || !model || !status) {
-        return res.status(400).json({
-            message: "All fields are required"
-        });
-    }
-
-    vehicle.vehicleNumber = vehicleNumber;
-    vehicle.manufacturer = manufacturer;
-    vehicle.model = model;
-    vehicle.status = status;
-
-    res.json(vehicle);
 };
 
-const deleteVehicle = (req, res) => {
-    const vehicleId = Number(req.params.id);
-    const vehicleIndex = vehicles.findIndex(v => v.id === vehicleId);
+const deleteVehicle = async (req, res) => {
 
-    if (vehicleIndex === -1) {
-        return res.status(404).json({
-            message: "Vehicle not found"
+    try {
+
+        const deletedVehicle = await Vehicle.findByIdAndDelete(req.params.id);
+
+        if (!deletedVehicle) {
+
+            return res.status(404).json({
+                message: "Vehicle not found"
+            });
+
+        }
+
+        res.json({
+            message: "Vehicle deleted successfully",
+            vehicle: deletedVehicle
         });
+
+    } catch (error) {
+
+        res.status(500).json({
+            message: error.message
+        });
+
     }
 
-    const [deletedVehicle] = vehicles.splice(vehicleIndex, 1);
-
-    res.json({
-    message: "Vehicle deleted successfully",
-    vehicle: deletedVehicle
-});
 };
 
 module.exports = {
