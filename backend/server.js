@@ -9,8 +9,10 @@ connectDB();
 app.use(express.json());
 
 const vehicleRoutes = require("./routes/vehicleRoutes");
+const authRoutes = require("./routes/authRoutes");
 
 app.use("/api/vehicles", vehicleRoutes);
+app.use("/api/auth", authRoutes);
 
 app.get("/", (req, res) => {
     res.send("FleetIQ API is running");
